@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel - CodeThon</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#111;
+            color:white;
+            padding:30px;
+        }
+
+        h1{
+            text-align:center;
+            color:#00ffcc;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:30px;
+        }
+
+        th, td{
+            padding:12px;
+            border:1px solid #00ffcc;
+            text-align:center;
+        }
+
+        th{
+            background:#00ffcc;
+            color:black;
+        }
+
+        tr:nth-child(even){
+            background:#222;
+        }
+
+        button{
+            padding:8px 15px;
+            background:#00ffcc;
+            border:none;
+            cursor:pointer;
+            margin-bottom:20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>CodeThon 2026 - Admin Dashboard</h1>
+
+<button onclick="loadData()">Load Registrations</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>College</th>
+            <th>Department</th>
+            <th>Year</th>
+            <th>Reason</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+async function loadData(){
+    try{
+        const response = await fetch("http://localhost:5000/registrations");
+        const data = await response.json();
+
+        const tableBody = document.getElementById("tableBody");
+        tableBody.innerHTML = "";
+
+        data.forEach(user => {
+            const row = `
+                <tr>
+                    <td>${user.fullName}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td>${user.college}</td>
+                    <td>${user.department}</td>
+                    <td>${user.year}</td>
+                    <td>${user.reason}</td>
+                </tr>
+            `;
+            tableBody.innerHTML += row;
+        });
+
+    }catch(error){
+        alert("Error loading data");
+    }
+}
+</script>
+
+</body>
+</html>

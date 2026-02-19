@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VVP CodeThon 2026</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    background:black;
+    overflow:hidden;
+    cursor:none; /* hide default cursor */
+}
+
+/* Matrix Canvas */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:0;
+}
+
+/* VVP Title */
+.vvp-title{
+    position:fixed;
+    top:20px;
+    width:100%;
+    text-align:center;
+    font-size:40px;
+    font-weight:bold;
+    color:#00ffcc;
+    z-index:10;
+    text-shadow:0 0 20px #00ffcc;
+}
+
+/* Form Container */
+.container{
+    position:absolute;
+    top:55%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:450px;
+    background:rgba(0,0,0,0.85);
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 0 30px #00ffcc;
+    color:white;
+    z-index:5;
+}
+
+.container h2{
+    text-align:center;
+    margin-bottom:20px;
+    color:#00ffcc;
+}
+
+.input-group{
+    margin-bottom:15px;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+    background:#111;
+    color:#00ffcc;
+}
+
+input:focus,select:focus,textarea:focus{
+    box-shadow:0 0 10px #00ffcc;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#00ffcc;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#00ffaa;
+}
+
+/* Success Popup */
+.popup{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    background:#000;
+    padding:40px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 0 30px #00ffcc;
+    color:#00ffcc;
+    z-index:20;
+    transition:0.4s;
+}
+
+.popup.active{
+    transform:translate(-50%,-50%) scale(1);
+}
+
+.popup button{
+    margin-top:20px;
+    background:#00ffcc;
+    color:black;
+}
+
+/* Cursor Animation */
+.cursor-dot{
+    position:fixed;
+    width:12px;
+    height:12px;
+    background:#00ffcc;
+    border-radius:50%;
+    pointer-events:none;
+    box-shadow:0 0 15px #00ffcc, 0 0 30px #00ffcc;
+    transform:translate(-50%,-50%);
+    z-index:999;
+}
+
+.cursor-trail{
+    position:fixed;
+    width:6px;
+    height:6px;
+    background:#00ffaa;
+    border-radius:50%;
+    pointer-events:none;
+    opacity:0.7;
+    transform:translate(-50%,-50%);
+    z-index:998;
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="vvp-title">
+    VVP ENGINEERING COLLEGE PRESENTS
+</div>
+
+<div class="container">
+    <h2>CodeThon 2026 Registration</h2>
+
+    <form id="regForm">
+
+        <div class="input-group">
+            <label>Full Name</label>
+            <input type="text" id="fullName" required>
+        </div>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="email" required>
+        </div>
+
+        <div class="input-group">
+            <label>Phone</label>
+            <input type="tel" id="phone" required>
+        </div>
+
+        <div class="input-group">
+            <label>College</label>
+            <input type="text" id="college" required>
+        </div>
+
+        <div class="input-group">
+            <label>Department</label>
+            <select id="department" required>
+                <option value="">Select</option>
+                <option>Computer Science</option>
+                <option>IT</option>
+                <option>Electronics</option>
+                <option>Mechanical</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Year</label>
+            <select id="year" required>
+                <option value="">Select</option>
+                <option>First Year</option>
+                <option>Second Year</option>
+                <option>Third Year</option>
+                <option>Final Year</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Why Participate?</label>
+            <textarea id="reason" rows="3" required></textarea>
+        </div>
+
+        <button type="submit">Register Now</button>
+    </form>
+</div>
+
+<div class="popup" id="popup">
+    <h2>Registration Successful 🚀</h2>
+    <p>Welcome to CodeThon 2026</p>
+    <button onclick="closePopup()">Close</button>
+</div>
+
+<div class="cursor-dot"></div>
+
+<script>
+/* Matrix Background */
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+canvas.height=window.innerHeight;
+canvas.width=window.innerWidth;
+
+const letters="01";
+const fontSize=16;
+const columns=canvas.width/fontSize;
+const drops=[];
+for(let i=0;i<columns;i++) drops[i]=1;
+
+function draw(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#00ffcc";
+    ctx.font=fontSize+"px monospace";
+    for(let i=0;i<drops.length;i++){
+        const text=letters[Math.floor(Math.random()*letters.length)];
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+        if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+            drops[i]=0;
+        drops[i]++;
+    }
+}
+setInterval(draw,33);
+
+/* Form Submit */
+const form=document.getElementById("regForm");
+const popup=document.getElementById("popup");
+
+form.addEventListener("submit",async function(e){
+    e.preventDefault();
+    const formData={
+        fullName:fullName.value,
+        email:email.value,
+        phone:phone.value,
+        college:college.value,
+        department:department.value,
+        year:year.value,
+        reason:reason.value,
+    };
+
+    try{
+        const response=await fetch("http://localhost:5000/register",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify(formData)
+        });
+
+        if(response.ok){
+            popup.classList.add("active");
+            form.reset();
+        }
+    }catch{
+        alert("Server connection error");
+    }
+});
+
+function closePopup(){
+    popup.classList.remove("active");
+}
+
+/* Cursor Trail Animation */
+const cursor=document.querySelector(".cursor-dot");
+
+document.addEventListener("mousemove",(e)=>{
+    cursor.style.left=e.clientX+"px";
+    cursor.style.top=e.clientY+"px";
+
+    const trail=document.createElement("div");
+    trail.classList.add("cursor-trail");
+    trail.style.left=e.clientX+"px";
+    trail.style.top=e.clientY+"px";
+    document.body.appendChild(trail);
+
+    setTimeout(()=>{trail.remove();},400);
+});
+</script>
+
+</body>
+</html>
